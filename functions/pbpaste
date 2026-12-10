@@ -1,18 +1,18 @@
 #!/usr/bin/env zsh
 
-if (( ${+commands[xclip]} )); then
-  xclip -selection clipboard -out
-elif (( ${+commands[xsel]} )); then
-  xsel -b
-elif (( ${+commands[wl-paste]} )); then
+if [[ -n "$WAYLAND_DISPLAY" ]] && (( ${+commands[wl-paste]} )); then
   wl-paste
+elif [[ -n "$DISPLAY" ]] && (( ${+commands[xclip]} )); then
+  xclip -selection clipboard -out
+elif [[ -n "$DISPLAY" ]] && (( ${+commands[xsel]} )); then
+  xsel -b -o
 elif (( ${+commands[termux-clipboard-get]} )); then
   termux-clipboard-get
 # WSL 1 or 2
 elif [[ $OSTYPE == linux* && -r /proc/version && $(< /proc/version) == *[Mm]icrosoft* ]]; then
-    powershell.exe -NoProfile -NonInteractive -Command Get-Clipboard
+  powershell.exe -NoProfile -NonInteractive -Command Get-Clipboard
 elif [[ $OSTYPE == darwin* ]]; then
   command pbpaste
 elif [[ $OSTYPE == (cygwin*|msys) ]]; then
-  print "$(< /dev/clipboard)"
+  print -r -- "$(< /dev/clipboard)"
 fi

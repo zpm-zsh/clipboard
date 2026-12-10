@@ -1,16 +1,16 @@
 #!/usr/bin/env zsh
 
-if (( ${+commands[xclip]} )); then
-  xclip -selection clipboard -in
-elif (( ${+commands[xsel]} )); then
-  xsel -b
-elif (( ${+commands[wl-copy]} )); then
+if [[ -n "$WAYLAND_DISPLAY" ]] && (( ${+commands[wl-copy]} )); then
   wl-copy
+elif [[ -n "$DISPLAY" ]] && (( ${+commands[xclip]} )); then
+  xclip -selection clipboard -in
+elif [[ -n "$DISPLAY" ]] && (( ${+commands[xsel]} )); then
+  xsel -b -i
 elif (( ${+commands[termux-clipboard-set]} )); then
   termux-clipboard-set
 # WSL 1 or 2
 elif [[ $OSTYPE == linux* && -r /proc/version && $(< /proc/version) == *[Mm]icrosoft* ]]; then
-    clip.exe
+  clip.exe
 elif [[ $OSTYPE == darwin* ]]; then
   command pbcopy
 elif [[ $OSTYPE == (cygwin*|msys) ]]; then

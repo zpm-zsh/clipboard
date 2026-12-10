@@ -1,21 +1,23 @@
 #!/usr/bin/env zsh
 
-# WSL 1 or 2
-if (( ${+commands[xdg-open]} )); then
-  xdg-open $@
+# WSL 1 or 2 (checked first: xdg-open may be installed but cannot reach Windows)
+if [[ $OSTYPE == linux* && -r /proc/version && $(< /proc/version) == *[Mm]icrosoft* ]]; then
+  explorer.exe "$@"
+elif (( ${+commands[xdg-open]} )); then
+  xdg-open "$@"
 elif (( ${+commands[termux-open]} )); then
-  termux-open $@
+  termux-open "$@"
 elif [[ $OSTYPE == darwin* ]]; then
-  command open $@
+  command open "$@"
 elif [[ $OSTYPE == cygwin* ]]; then
   if (( ${+commands[cygstart]} )); then
-    cygstart $@
+    cygstart "$@"
   else
-    start $@
+    start "$@"
   fi
-elif [[ $OSTYPE == linux* && -r /proc/version &&
-    $(< /proc/version) == *[Mm]icrosoft* ]]; then
-  explorer.exe $@
 elif [[ $OSTYPE == msys ]]; then
-  explorer.exe $(cygpath -w $@)
+  local f
+  for f; do
+    explorer.exe "$(cygpath -w -- "$f")"
+  done
 fi
